@@ -1,0 +1,104 @@
+# Configuration for MMU-RAG System
+
+# Model Settings
+models:
+  # Text embedding model for retrieval
+  embedding_model: "sentence-transformers/all-MiniLM-L6-v2"
+  
+  # Text generation model  
+  text_generation:
+    model_name: "google/flan-t5-small"  # Memory efficient instruction-tuned model
+    # High-quality open source alternatives:
+    # - google/flan-t5-large (Instruction-following, BEST for Q&A)
+    # - EleutherAI/gpt-j-6B (Large causal model, excellent quality, large download)
+    # - bigscience/bloom-3b (Multilingual, good performance)
+    # - microsoft/DialoGPT-large (Conversational but poor for factual Q&A)
+    max_length: 300  # Longer responses
+    temperature: 0.7
+    top_p: 0.9
+  
+  # Video generation model
+  video_generation:
+    model_name: "enhanced_procedural"  # Open source procedural generation
+    # Only uses locally available tools and algorithms:
+    # - OpenCV for video processing
+    # - NumPy for mathematical computations
+    # - Matplotlib for visualizations
+    # - Custom animation algorithms
+    max_frames: 120  # Longer videos for better content
+    fps: 15  # Smoother animation
+    resolution: [720, 540]  # Higher quality
+
+# Retrieval Settings
+retrieval:
+  # Vector database type
+  vector_db: "faiss"  # Options: faiss, chromadb, pinecone
+  
+  # Retrieval parameters
+  top_k: 5
+  similarity_threshold: 0.3  # Lowered for better retrieval
+  chunk_size: 512
+  chunk_overlap: 50
+  
+  # Index settings
+  index_type: "Flat"  # Use Flat for small datasets, IVFFlat for large
+  nlist: 100
+
+# Data Sources
+data:
+  # Provided competition corpora
+  text_corpus_path: "data/text_corpus/"
+  
+  # Additional external corpora (must be documented)
+  external_corpora:
+    - name: "Wikipedia subset"
+      path: "data/external/wikipedia/"
+      description: "Curated Wikipedia articles for domain knowledge"
+    
+  # Validation queries
+  validation_queries:
+    text_to_text: "data/validation/text_queries.jsonl"
+    text_to_video: "data/validation/video_queries.jsonl"
+
+# API Settings (for external services)
+api:
+  openai_key: null  # Set in environment variable OPENAI_API_KEY
+  anthropic_key: null  # Set in environment variable ANTHROPIC_API_KEY
+  
+# Generation Settings
+generation:
+  # Text generation
+  text:
+    use_retrieval_context: true
+    context_window: 2048
+    response_max_length: 512
+    
+  # Video generation
+  video:
+    use_retrieval_context: true
+    context_to_image_prompt: true
+    video_duration: 3  # seconds
+    output_format: "mp4"
+
+# Evaluation Settings
+evaluation:
+  output_dir: "outputs/"
+  static_eval:
+    text_output_file: "text_responses.jsonl"
+    video_output_file: "video_responses.jsonl"
+    video_folder: "generated_videos/"
+
+# System Settings
+system:
+  device: "auto"  # auto, cpu, cuda
+  batch_size: 8
+  num_workers: 4
+  cache_dir: "cache/"
+  log_level: "INFO"
+
+# Docker/Deployment Settings
+deployment:
+  port: 8000
+  host: "0.0.0.0"
+  workers: 1
+  gpu_memory_limit: "20GB"
